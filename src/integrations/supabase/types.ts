@@ -2619,6 +2619,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      owns_project: { Args: { _project_id: string }; Returns: boolean }
+      validate_attendance_token: {
+        Args: { _project_id: string; _token: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "user" | "founder"

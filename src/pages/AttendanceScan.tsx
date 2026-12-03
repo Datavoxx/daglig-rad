@@ -38,11 +38,7 @@ export default function AttendanceScan() {
       try {
         // Validate token
         const { data: tokenData, error: tokenError } = await supabase
-          .from("attendance_qr_tokens")
-          .select("project_id")
-          .eq("project_id", projectId)
-          .eq("token", token)
-          .maybeSingle();
+          .rpc("validate_attendance_token", { _project_id: projectId, _token: token });
 
         if (tokenError || !tokenData) {
           setIsValidToken(false);
