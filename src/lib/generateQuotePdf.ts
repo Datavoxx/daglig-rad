@@ -522,55 +522,78 @@ export async function generateQuotePdf(data: QuoteData): Promise<void> {
     doc.text("Frivilliga tillval \u2013 ing\u00e5r ej i totalsumman. Priser " + (vf > 1 ? "inkl." : "exkl.") + " moms.", margin, yPos);
     yPos += 3;
 
-    const addonRows = data.addons.map((item) => {
-      const description = item.description || item.article || item.moment || "";
-      if (item.show_only_total) {
-        const row = [description, "\u2013", "\u2013", "\u2013", formatNumber(item.subtotal * vf)];
-        return hideUnitPrice ? [row[0], row[1], row[2], row[4]] : row;
+    const addonGroups = new Map<string, QuoteItem[]>();
+    for (const it of data.addons) {
+      const k = (it as any).group || "Tillval";
+      if (!addonGroups.has(k)) addonGroups.set(k, []);
+      addonGroups.get(k)!.push(it);
+    }
+    for (const [gName, gItems] of addonGroups) {
+      const g = { items: gItems };
+      yPos += 6;
+      if (yPos + 25 > pageHeight - 35) {
+        doc.addPage();
+        yPos = margin;
       }
-      const unitLabel = item.unit || (item.type === "labor" ? "h" : "\u2013");
-      const amount =
-        item.type === "labor"
-          ? (item.hours ?? item.quantity)?.toString() || "\u2013"
-          : (item.quantity ?? item.hours)?.toString() || "\u2013";
-      const row = [description, amount, unitLabel, formatNumber(item.unit_price * vf), formatNumber(item.subtotal * vf)];
-      return hideUnitPrice ? [row[0], row[1], row[2], row[4]] : row;
-    });
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(0, 0, 0);
+      doc.text(gName, margin, yPos);
+      yPos += 2;
+      const addonRows = g.items.map((item) => {
+        const description = item.description || item.article || item.moment || "";
+        if (item.show_only_total) {
+          const row = [description, "\u2013", "\u2013", "\u2013", formatNumber(item.subtotal * vf)];
+          return hideUnitPrice ? [row[0], row[1], row[2], row[4]] : row;
+        }
+        const unitLabel = item.unit || (item.type === "labor" ? "h" : "\u2013");
+        const amount =
+          item.type === "labor"
+            ? (item.hours ?? item.quantity)?.toString() || "\u2013"
+            : (item.quantity ?? item.hours)?.toString() || "\u2013";
+        const row = [description, amount, unitLabel, formatNumber(item.unit_price * vf), formatNumber(item.subtotal * vf)];
+        return hideUnitPrice ? [row[0], row[1], row[2], row[4]] : row;
+      });
 
-    autoTable(doc, {
-      startY: yPos,
-      head: [
-        hideUnitPrice
-          ? ["Beskrivning", "Antal", "Enhet", "Summa"]
-          : ["Beskrivning", "Antal", "Enhet", "\u00c0-pris", "Summa"],
-      ],
-      body: addonRows,
-      theme: "plain",
-      styles: { fontSize: 9, cellPadding: 2, textColor: [50, 50, 50] },
-      headStyles: {
-        fillColor: [255, 255, 255],
-        textColor: [0, 0, 0],
-        fontStyle: "bold",
-        lineWidth: { bottom: 0.5 },
-        lineColor: [150, 150, 150],
-      },
-      columnStyles: hideUnitPrice
-        ? {
-            0: { cellWidth: "auto" },
-            1: { halign: "right", cellWidth: 18 },
-            2: { halign: "right", cellWidth: 16 },
-            3: { halign: "right", cellWidth: 25 },
-          }
-        : {
-            0: { cellWidth: "auto" },
-            1: { halign: "right", cellWidth: 18 },
-            2: { halign: "right", cellWidth: 16 },
-            3: { halign: "right", cellWidth: 25 },
-            4: { halign: "right", cellWidth: 25 },
-          },
-      margin: { left: margin, right: margin, bottom: 35 },
-    });
-    yPos = (doc as any).lastAutoTable.finalY + 2;
+      autoTable(doc, {
+        startY: yPos,
+        head: [
+          hideUnitPrice
+            ? ["Beskrivning", "Antal", "Enhet", "Summa"]
+            : ["Beskrivning", "Antal", "Enhet", "\u00c0-pris", "Summa"],
+        ],
+        body: addonRows,
+        theme: "plain",
+        styles: { fontSize: 9, cellPadding: 2, textColor: [50, 50, 50] },
+        headStyles: {
+          fillColor: [255, 255, 255],
+          textColor: [0, 0, 0],
+          fontStyle: "bold",
+          lineWidth: { bottom: 0.5 },
+          lineColor: [150, 150, 150],
+        },
+        columnStyles: hideUnitPrice
+          ? {
+              0: { cellWidth: "auto" },
+              1: { halign: "right", cellWidth: 18 },
+              2: { halign: "right", cellWidth: 16 },
+              3: { halign: "right", cellWidth: 25 },
+            }
+          : {
+              0: { cellWidth: "auto" },
+              1: { halign: "right", cellWidth: 18 },
+              2: { halign: "right", cellWidth: 16 },
+              3: { halign: "right", cellWidth: 25 },
+              4: { halign: "right", cellWidth: 25 },
+            },
+        margin: { left: margin, right: margin, bottom: 35 },
+      });
+      yPos = (doc as any).lastAutoTable.finalY + 5;
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Summa ${gName}: ${formatNumber(gItems.reduce((t, x) => t + (x.subtotal || 0), 0) * vf)} kr`, pageWidth - margin, yPos, { align: "right" });
+      yPos += 2;
+    }
   }
 
   // ============================================

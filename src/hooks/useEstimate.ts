@@ -9,10 +9,12 @@ export type EstimateAddon = EstimateItem & {
   name: string;
   price: number;
   is_selected: boolean;
+  /** Name of the Tillval group this row belongs to, e.g. "Tillval 1 - Bygga garderob" */
+  group: string;
 };
 
 export function addonFromRow(addon: any): EstimateAddon {
-  const d = (addon.item_data || {}) as Partial<EstimateItem>;
+  const d = (addon.item_data || {}) as Partial<EstimateItem> & { group?: string };
   const price = Number(addon.price) || 0;
   const item: EstimateItem = {
     id: addon.id || crypto.randomUUID(),
@@ -34,7 +36,7 @@ export function addonFromRow(addon: any): EstimateAddon {
     markup_enabled: false,
     markup_percent: 0,
   };
-  return { ...item, name: addon.name || item.description, price: item.subtotal, is_selected: false };
+  return { ...item, name: addon.name || item.description, price: item.subtotal, is_selected: false, group: d.group || addon.group || "Tillval" };
 }
 
 export interface EstimateState {

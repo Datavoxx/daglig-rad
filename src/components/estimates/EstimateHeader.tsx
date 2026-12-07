@@ -25,6 +25,9 @@ interface EstimateHeaderProps {
   ourReference?: string | null;
   onOurReferenceChange?: (name: string) => void;
   ourReferencePlaceholder?: string | null;
+  ourReferencePhone?: string | null;
+  ourReferencePhonePlaceholder?: string | null;
+  onOurReferencePhoneChange?: (phone: string) => void;
   onProjectNameChange?: (name: string) => void;
   onClientNameChange?: (name: string) => void;
   onAddressChange?: (address: string) => void;
@@ -43,6 +46,9 @@ export function EstimateHeader({
   ourReference,
   onOurReferenceChange,
   ourReferencePlaceholder,
+  ourReferencePhone,
+  ourReferencePhonePlaceholder,
+  onOurReferencePhoneChange,
   onProjectNameChange,
   onClientNameChange,
   onAddressChange,
@@ -160,6 +166,18 @@ export function EstimateHeader({
               placeholder={ourReferencePlaceholder || "Namn..."}
               className="bg-transparent border-none outline-none focus:ring-1 focus:ring-primary/40 rounded px-1 placeholder:text-muted-foreground/50 min-w-[100px]"
             />
+            {onOurReferencePhoneChange && (
+              <>
+                <span className="shrink-0">Tel:</span>
+                <input
+                  type="tel"
+                  value={ourReferencePhone || ""}
+                  onChange={(e) => onOurReferencePhoneChange(e.target.value)}
+                  placeholder={ourReferencePhonePlaceholder || "Telefon..."}
+                  className="bg-transparent border-none outline-none focus:ring-1 focus:ring-primary/40 rounded px-1 placeholder:text-muted-foreground/50 min-w-[100px]"
+                />
+              </>
+            )}
           </div>
         ) : ourReference ? (
           <div className="flex items-center gap-1">

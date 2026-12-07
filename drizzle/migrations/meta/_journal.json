@@ -15,6 +15,13 @@
       "when": 1796321868527,
       "tag": "0001_tighten_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796639019080,
+      "tag": "0002_founders_get_customers_module",
+      "breakpoints": true
     }
   ]
 }

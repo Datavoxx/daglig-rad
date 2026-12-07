@@ -1,4 +1,5 @@
 import type { EstimateAddon } from "@/hooks/useEstimate";
+import { groupAddons } from "@/lib/addonGroups";
 
 const fmt = (n: number) => new Intl.NumberFormat("sv-SE").format(Math.round(n || 0));
 
@@ -9,9 +10,12 @@ export function AddonsPreviewTable({ addons, inclVat = false }: { addons: Estima
   return (
     <div className="mt-8">
       <h3 className="font-bold text-sm text-black mb-1">Tillval</h3>
-      <p className="text-[11px] text-gray-500 mb-2">
+      <p className="text-[11px] text-black mb-2">
         Frivilliga tillval – ingår ej i totalsumman. Priser {inclVat ? "inkl." : "exkl."} moms.
       </p>
+      {groupAddons(addons).map((g) => (
+      <div key={g.name} className="mb-4">
+      <h4 className="font-semibold text-sm text-black mt-3 mb-1">{g.name}</h4>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-gray-400">
@@ -23,7 +27,7 @@ export function AddonsPreviewTable({ addons, inclVat = false }: { addons: Estima
           </tr>
         </thead>
         <tbody>
-          {addons.map((a) => (
+          {g.items.map((a) => (
             <tr key={a.id} className="border-b border-gray-200">
               <td className="py-2 text-gray-800">{a.description || a.article || a.name}</td>
               {a.show_only_total ? (
@@ -44,6 +48,11 @@ export function AddonsPreviewTable({ addons, inclVat = false }: { addons: Estima
           ))}
         </tbody>
       </table>
+      <p className="text-right text-sm font-semibold text-black mt-1">
+        Summa {g.name}: {fmt(g.items.reduce((t, a) => t + (a.subtotal || 0), 0) * vf)} kr
+      </p>
+      </div>
+      ))}
     </div>
   );
 }
